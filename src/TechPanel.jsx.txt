@@ -1,0 +1,213 @@
+// TechPanel.jsx
+import React, { useState } from 'react';
+
+/**
+ * Componente principal del Panel de Tecnologías Emergentes
+ * Gestiona el estado y la lógica de negocio de la aplicación
+ */
+const TechPanel = () => {
+  // Estado para almacenar las tecnologías como objetos estructurados
+  const [technologies, setTechnologies] = useState([
+    { 
+      id: 1, 
+      name: 'Inteligencia Artificial Generativa', 
+      description: 'Modelos como GPT y DALL-E que generan contenido', 
+      favorite: false 
+    },
+    { 
+      id: 2, 
+      name: 'Computación Cuántica', 
+      description: 'Procesamiento de datos a nivel cuántico', 
+      favorite: false 
+    },
+    { 
+      id: 3, 
+      name: 'Edge Computing', 
+      description: 'Procesamiento de datos en el borde de la red', 
+      favorite: false 
+    },
+    { 
+      id: 4, 
+      name: 'Blockchain y Web3', 
+      description: 'Tecnologías descentralizadas y contratos inteligentes', 
+      favorite: false 
+    },
+    { 
+      id: 5, 
+      name: 'Realidad Extendida (XR)', 
+      description: 'AR, VR y MR combinadas para experiencias inmersivas', 
+      favorite: false 
+    }
+  ]);
+
+  // Estados para el formulario
+  const [newTech, setNewTech] = useState('');
+  const [newDescription, setNewDescription] = useState('');
+
+  /**
+   * Maneja la adición de una nueva tecnología
+   * Valida que el nombre no esté vacío y crea un objeto estructurado
+   */
+  const handleAddTechnology = () => {
+    if (newTech.trim() === '') return;
+
+    const newTechnology = {
+      id: Date.now(), // ID único basado en timestamp
+      name: newTech.trim(),
+      description: newDescription.trim() || 'Sin descripción',
+      favorite: false
+    };
+
+    setTechnologies([...technologies, newTechnology]);
+    setNewTech('');
+    setNewDescription('');
+  };
+
+  /**
+   * Alterna el estado de favorito de una tecnología
+   * @param {number} id - ID de la tecnología a modificar
+   */
+  const toggleFavorite = (id) => {
+    setTechnologies(
+      technologies.map(tech => 
+        tech.id === id 
+          ? { ...tech, favorite: !tech.favorite } 
+          : tech
+      )
+    );
+  };
+
+  /**
+   * Elimina una tecnología de la lista
+   * @param {number} id - ID de la tecnología a eliminar
+   */
+  const deleteTechnology = (id) => {
+    setTechnologies(technologies.filter(tech => tech.id !== id));
+  };
+
+  // Calcula el número de tecnologías marcadas como favoritas
+  const favoriteCount = technologies.filter(tech => tech.favorite).length;
+
+  return (
+    <div className="tech-panel" data-testid="tech-panel">
+      <div className="container">
+        {/* Header Section */}
+        <header className="header-card">
+          <h1 className="title">🚀 Panel de Tecnologías Emergentes</h1>
+          <p className="subtitle">
+            Explora y gestiona las tecnologías más innovadoras del momento
+          </p>
+          <div className="badge-container">
+            <span className="badge badge-purple" data-testid="total-count">
+              Total: {technologies.length}
+            </span>
+            <span className="badge badge-yellow" data-testid="favorite-count">
+              ⭐ Favoritas: {favoriteCount}
+            </span>
+          </div>
+        </header>
+
+        {/* Form Section */}
+        <section className="form-card">
+          <h2 className="form-title">➕ Agregar Nueva Tecnología</h2>
+          <div className="form-content">
+            <div className="input-group">
+              <label className="label" htmlFor="tech-name">
+                Nombre de la tecnología *
+              </label>
+              <input
+                id="tech-name"
+                type="text"
+                value={newTech}
+                onChange={(e) => setNewTech(e.target.value)}
+                onKeyPress={(e) => e.key === 'Enter' && handleAddTechnology()}
+                placeholder="Ej: Computación Neuromórfica"
+                className="input"
+                data-testid="tech-name-input"
+              />
+            </div>
+            <div className="input-group">
+              <label className="label" htmlFor="tech-description">
+                Descripción (opcional)
+              </label>
+              <input
+                id="tech-description"
+                type="text"
+                value={newDescription}
+                onChange={(e) => setNewDescription(e.target.value)}
+                onKeyPress={(e) => e.key === 'Enter' && handleAddTechnology()}
+                placeholder="Breve descripción de la tecnología"
+                className="input"
+                data-testid="tech-description-input"
+              />
+            </div>
+            <button
+              onClick={handleAddTechnology}
+              className="btn-primary"
+              data-testid="add-button"
+            >
+              ➕ Agregar Tecnología
+            </button>
+          </div>
+        </section>
+
+        {/* Technology List Section */}
+        <section className="tech-list" data-testid="tech-list">
+          {technologies.map((tech) => (
+            <article
+              key={tech.id}
+              className={`tech-item ${tech.favorite ? 'favorite' : ''}`}
+              data-testid={`tech-item-${tech.id}`}
+            >
+              <div className="tech-content">
+                <div className="tech-info">
+                  <h3 
+                    className="tech-name"
+                    data-testid={`tech-name-${tech.id}`}
+                  >
+                    {tech.favorite && '⭐ '}
+                    {tech.name}
+                  </h3>
+                  <p className="tech-description">{tech.description}</p>
+                </div>
+                <div className="button-group">
+                  <button
+                    onClick={() => toggleFavorite(tech.id)}
+                    className={`icon-btn ${tech.favorite ? 'btn-favorite active' : 'btn-favorite'}`}
+                    title={tech.favorite ? 'Quitar de favoritos' : 'Marcar como favorito'}
+                    data-testid={`favorite-button-${tech.id}`}
+                  >
+                    {tech.favorite ? '⭐' : '☆'}
+                  </button>
+                  <button
+                    onClick={() => deleteTechnology(tech.id)}
+                    className="icon-btn btn-delete"
+                    title="Eliminar tecnología"
+                    data-testid={`delete-button-${tech.id}`}
+                  >
+                    🗑️
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </section>
+
+        {/* Empty State */}
+        {technologies.length === 0 && (
+          <div className="empty-state" data-testid="empty-state">
+            <p>No hay tecnologías registradas. ¡Agrega la primera!</p>
+          </div>
+        )}
+
+        {/* Footer */}
+        <footer className="footer">
+          <p>Desarrollado con React y CSS</p>
+          <p>Gestiona tus tecnologías favoritas de forma sencilla</p>
+        </footer>
+      </div>
+    </div>
+  );
+};
+
+export default TechPanel;
